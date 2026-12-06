@@ -1,0 +1,723 @@
+{
+  "results": [
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:56.245Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:56.245Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 2125,
+      "id": "65820",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<table><tbody><tr><th>Term</th><th>Meaning</th></tr><tr><td>Product list</td><td>The page after login that shows all products (<code>/inventory.html</code>). Also called inventory page.</td></tr><tr><td>Cart badge</td><td>The number on the cart icon. Hidden when the cart is empty.</td></tr><tr><td>Quote</td><td>The price summary on the checkout overview: item total, tax and total.</td></tr><tr><td>Capture</td><td>Taking the authorised money from the shopper's card. An order is paid only after capture.</td></tr><tr><td>PayFast</td><td>ShopFlow's payment provider.</td></tr><tr><td>Locked-out user</td><td>An account that support has blocked. It cannot log in.</td></tr><tr><td>Refund window</td><td>The 30 days after delivery in which a refund can be requested (Refund rules v2).</td></tr><tr><td>Scenario tag</td><td>The unique Playwright tag of one test, e.g. <code>@cart-add-product</code>.</td></tr></tbody></table>"
+        }
+      },
+      "status": "current",
+      "title": "Glossary",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=65820",
+        "webui": "/spaces/SF/pages/65820/Glossary",
+        "edituiv2": "/spaces/SF/pages/edit-v2/65820",
+        "tinyui": "/x/HAEB"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "glossary",
+            "id": "65842"
+          },
+          {
+            "prefix": "global",
+            "name": "access-public",
+            "id": "65845"
+          },
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "status-current",
+            "id": "327715"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "98492",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:58.181Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:58.181Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 543,
+      "id": "65848",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"note\" ac:schema-version=\"1\" ac:macro-id=\"4d03d09d-526e-43eb-864c-57aaef835670\"><ac:rich-text-body>\n<p><strong>Restricted:</strong> payments team and admins only.</p>\n</ac:rich-text-body></ac:structured-macro>\n<h2>Integration</h2>\n<ul>\n<li>payment-service talks to PayFast over HTTPS with an API key stored in the secrets manager under <code>shopflow/payments/payfast-api-key</code>. The key is never in code, tickets or logs.</li>\n<li>PayFast sends webhooks to <code>/internal/payments/webhooks</code>. Each webhook is verified with its HMAC signature and deduplicated by event id.</li>\n<li>Payment statuses map from PayFast states: <code>AUTH_OK &rarr; authorized</code>, <code>SETTLED &rarr; captured</code>, <code>DECLINED &rarr; failed</code>, <code>REFUNDED &rarr; refunded</code>.</li>\n</ul>\n\n<h2>Incident: card data in logs</h2>\n<ol>\n<li>Turn off DEBUG logging for payment-service in the affected environment.</li>\n<li>Open a security incident and tell the security lead within 1 hour.</li>\n<li>Purge the affected log streams; record what was deleted and when.</li>\n<li>Rotate the PayFast API key if any request headers were logged.</li>\n<li>Add a regression test that the request logger masks card numbers to the last 4 digits.</li>\n</ol>\n\n<h2>Incident: payments stuck in pending</h2>\n<ol>\n<li>Compare <code>GET /payments/{paymentId}/status</code> with the PayFast dashboard.</li>\n<li>If PayFast shows <code>SETTLED</code>, replay the webhook from the PayFast dashboard.</li>\n<li>Check the webhook deduplication (see KAN-28).</li>\n</ol>"
+        }
+      },
+      "status": "current",
+      "title": "Payment provider integration and incident runbook",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=65848",
+        "webui": "/spaces/SF/pages/65848/Payment+provider+integration+and+incident+runbook",
+        "edituiv2": "/spaces/SF/pages/edit-v2/65848",
+        "tinyui": "/x/OAEB"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "payments",
+            "id": "131484"
+          },
+          {
+            "prefix": "global",
+            "name": "payfast",
+            "id": "131486"
+          },
+          {
+            "prefix": "global",
+            "name": "runbook",
+            "id": "131488"
+          },
+          {
+            "prefix": "global",
+            "name": "incident",
+            "id": "131490"
+          },
+          {
+            "prefix": "global",
+            "name": "access-restricted",
+            "id": "131493"
+          },
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "status-current",
+            "id": "327715"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:50.528Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:50.528Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 1402,
+      "id": "98470",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>Quality pages for ShopFlow.</p>"
+        }
+      },
+      "status": "current",
+      "title": "Quality",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=98470",
+        "webui": "/spaces/SF/pages/98470/Quality",
+        "edituiv2": "/spaces/SF/pages/edit-v2/98470",
+        "tinyui": "/x/poAB"
+      },
+      "labels": {
+        "results": [],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:52.252Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:52.252Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 1677,
+      "id": "98492",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>Operations pages for ShopFlow.</p>"
+        }
+      },
+      "status": "current",
+      "title": "Operations",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=98492",
+        "webui": "/spaces/SF/pages/98492/Operations",
+        "edituiv2": "/spaces/SF/pages/edit-v2/98492",
+        "tinyui": "/x/vIAB"
+      },
+      "labels": {
+        "results": [],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "98470",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:10:43.751Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:10:43.751Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 925,
+      "id": "98523",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<h2>Repositories</h2>\n<ul>\n<li><strong>playwright-test-automation</strong> (<code>https://github.com/adarsha89/playwright-test-automation</code>): Playwright + TypeScript UI and API tests. Page objects in <code>pages/saucedemo/</code>, specs in <code>tests/ui/</code> and <code>tests/api/</code>, CI in <code>Jenkinsfile</code>.</li>\n<li>Manual test cases live in the test case export (<code>test_cases.csv</code>), one row per case, linked to requirement IDs.</li>\n</ul>\n\n<h2>Environments</h2>\n<table><tbody>\n<tr><th>Environment</th><th>Used for</th><th>URL</th></tr>\n<tr><td>UI test environment</td><td>UI tests. The public SauceDemo demo store stands in for the ShopFlow storefront: it has the same login, product list, cart and checkout pages.</td><td><code>https://www.saucedemo.com/</code> (<code>SAUCEDEMO_BASE_URL</code>)</td></tr>\n<tr><td>API test environment</td><td>API tests against the ShopFlow API</td><td><code>API_BASE_URL</code></td></tr>\n<tr><td>Staging</td><td>Exploratory and payment sandbox tests</td><td>internal</td></tr>\n</tbody></table>\n<p>The UI test accounts are public demo accounts (<code>standard_user</code>, <code>locked_out_user</code>). They are not secrets.</p>\n\n<h2>Tagging and traceability</h2>\n<ul>\n<li>Every Playwright test has a priority tag (<code>@p0</code> to <code>@p3</code>), a suite tag (<code>@smoke</code>, <code>@regression</code>, <code>@api</code>) and one unique scenario tag, e.g. <code>@cart-add-product</code>.</li>\n<li>The Jira field <strong>Test tags</strong> on a story lists the scenario tags that test it. This is the link from requirement to automated test.</li>\n<li>A requirement is <strong>covered</strong> when at least one automated test or manual test case is linked to it and checks all its acceptance criteria; <strong>partly covered</strong> when only some criteria are checked.</li>\n</ul>\n\n<h2>Current automated coverage</h2>\n<table><tbody>\n<tr><th>Scenario tag</th><th>Spec</th><th>Requirement</th></tr>\n<tr><td>@login-valid-credentials</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-001</td></tr>\n<tr><td>@login-invalid-password</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-002</td></tr>\n<tr><td>@login-locked-out-user</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-003</td></tr>\n<tr><td>@cart-add-product</td><td>tests/ui/saucedemo/cart.spec.ts</td><td>REQ-CART-001, REQ-CART-003 (empty cart only)</td></tr>\n<tr><td>@api-fetch-user-by-id, @api-create-user</td><td>tests/api/example.spec.ts</td><td>REQ-USR-001</td></tr>\n</tbody></table>\n<p>Planned: the complete purchase journey (KAN-27, <code>to_be_automated.md</code>).</p>\n\n<h2>Quality gates</h2>\n<ul>\n<li>Jenkins runs all projects (chromium, firefox, webkit, api) on every pull request; <code>@smoke</code> must pass before merge.</li>\n<li>Mutation testing (<code>MUTATION_ENABLED=true</code>) runs weekly on <code>@mutation-target</code> tests.</li>\n</ul>"
+        }
+      },
+      "status": "current",
+      "title": "Test strategy and environments",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=98523",
+        "webui": "/spaces/SF/pages/98523/Test+strategy+and+environments",
+        "edituiv2": "/spaces/SF/pages/edit-v2/98523",
+        "tinyui": "/x/24AB"
+      },
+      "labels": {
+        "results": [
+          {
+            "name": "access-public",
+            "id": "65845",
+            "prefix": "global"
+          },
+          {
+            "name": "testing",
+            "id": "65876",
+            "prefix": "global"
+          },
+          {
+            "name": "automation",
+            "id": "65878",
+            "prefix": "global"
+          },
+          {
+            "name": "playwright",
+            "id": "65880",
+            "prefix": "global"
+          },
+          {
+            "name": "traceability",
+            "id": "65882",
+            "prefix": "global"
+          },
+          {
+            "name": "shopflow-seed",
+            "id": "327711",
+            "prefix": "global"
+          },
+          {
+            "name": "status-current",
+            "id": "327715",
+            "prefix": "global"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": null,
+      "spaceId": "131270",
+      "parentId": null,
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:46.754Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:46.754Z",
+        "ncsStepVersion": null
+      },
+      "position": 210,
+      "id": "131377",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"panel\" ac:schema-version=\"1\" ac:macro-id=\"bc82cb0f-6564-4928-a24c-f325fc29da0f\"><ac:parameter ac:name=\"bgColor\">#E3FCEF</ac:parameter><ac:rich-text-body>\n        <h2><strong>Welcome to your new space!</strong></h2>\n        <p>Spaces help your team structure, organize, and share work, so every team member has visibility into institutional knowledge and access to the information they need to do their best work.</p>\n    </ac:rich-text-body></ac:structured-macro>\n<p />\n<h2><strong>Get started with the basics</strong></h2>\n<fieldset>\n    <p><strong>Start editing this content:</strong></p>\n    <ac:task-list>\n<ac:task>\n<ac:task-id>11</ac:task-id>\n<ac:task-status>incomplete</ac:task-status>\n<ac:task-body><span class=\"placeholder-inline-tasks\">Click the pencil icon ✏️ or <code>e</code> on your keyboard to edit and start typing. You can edit anywhere.</span></ac:task-body>\n</ac:task>\n<ac:task>\n<ac:task-id>13</ac:task-id>\n<ac:task-status>incomplete</ac:task-status>\n<ac:task-body><span class=\"placeholder-inline-tasks\">Hit <code>/</code> to see all the types of content you can add to your page. Try <code>/image</code> or <code>/table</code></span></ac:task-body>\n</ac:task>\n<ac:task>\n<ac:task-id>14</ac:task-id>\n<ac:task-status>incomplete</ac:task-status>\n<ac:task-body><span class=\"placeholder-inline-tasks\">Use the toolbar at the top to play around with <em><u>font</u></em>, <strong><span style=\"color: rgb(54,179,126);\">c</span><span style=\"color: rgb(255,196,0);\">o</span><span style=\"color: rgb(101,84,192);\">l</span><span style=\"color: rgb(191,38,0);\">o</span><span style=\"color: rgb(76,154,255);\">r</span><span style=\"color: rgb(101,84,192);\">s</span></strong>, <sup>formatt</sup><sub>ing</sub>, and more</span></ac:task-body>\n</ac:task>\n<ac:task>\n<ac:task-id>15</ac:task-id>\n<ac:task-status>incomplete</ac:task-status>\n<ac:task-body><span class=\"placeholder-inline-tasks\">Click <code>close</code> to save your draft or <code>publish</code> when your page is ready to be shared</span></ac:task-body>\n</ac:task>\n</ac:task-list>\n</fieldset>\n<h3>\n    🪄 Need some inspiration?\n</h3>\n<ul>\n    <li>\n        <p>Check out our <a href=\"https://www.atlassian.com/software/confluence/guides/get-started/best-practices\">Confluence best practices guide</a>.</p>\n    </li>\n    <li>\n        <p>Get a quick intro into what spaces are and how to best use them at <a href=\"https://www.atlassian.com/software/confluence/guides/get-started/set-up\">Set up your site and spaces</a>.</p>\n    </li>\n    <li>\n        <p>Check out our guide for ideas on how to <a href=\"https://confluence.atlassian.com/confcloud/set-up-your-space-homepage-827106219.html\">set up your space overview</a>.</p>\n    </li>\n    <li>\n        <p>If starting from a blank space is daunting, try using one of the <a href=\"https://confluence.atlassian.com/display/ConfCloud/Create+a+Space+From+a+Template\">space templates</a> instead.</p>\n    </li>\n</ul>"
+        }
+      },
+      "status": "current",
+      "title": "ShopFlow Engineering Home",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=131377",
+        "webui": "/spaces/SF/overview",
+        "edituiv2": "/spaces/SF/pages/edit-v2/131377",
+        "tinyui": "/x/MQEC"
+      },
+      "labels": {
+        "results": [],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:48.928Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:48.928Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 738,
+      "id": "131462",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>Business rules pages for ShopFlow.</p>"
+        }
+      },
+      "status": "current",
+      "title": "Business rules",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=131462",
+        "webui": "/spaces/SF/pages/131462/Business+rules",
+        "edituiv2": "/spaces/SF/pages/edit-v2/131462",
+        "tinyui": "/x/hgEC"
+      },
+      "labels": {
+        "results": [],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131462",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:10:35.234Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:10:35.234Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 1475,
+      "id": "131496",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"warning\" ac:schema-version=\"1\" ac:macro-id=\"5fe642be-ef5e-4b68-84ad-1b81ced52f05\"><ac:rich-text-body>\n<p><strong>Archived on 2026-09-15.</strong> Replaced by &quot;Refund rules v2&quot;. Do not use these rules for new work.</p>\n</ac:rich-text-body></ac:structured-macro>\n<ul>\n<li>A refund can be requested within <strong>14 days</strong> of the order date.</li>\n<li>Only the full order can be refunded; partial refunds are not supported.</li>\n<li>Refunds are approved manually by support within 5 working days.</li>\n</ul>"
+        }
+      },
+      "status": "current",
+      "title": "Refund rules v1 (archived)",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=131496",
+        "webui": "/spaces/SF/pages/131496/Refund+rules+v1+archived",
+        "edituiv2": "/spaces/SF/pages/edit-v2/131496",
+        "tinyui": "/x/qAEC"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "refunds",
+            "id": "98514"
+          },
+          {
+            "prefix": "global",
+            "name": "archived",
+            "id": "98517"
+          },
+          {
+            "prefix": "global",
+            "name": "status-archived",
+            "id": "98521"
+          },
+          {
+            "prefix": "global",
+            "name": "business-rules",
+            "id": "327709"
+          },
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "access-internal",
+            "id": "327713"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131462",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:10:37.065Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:10:37.065Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 2463,
+      "id": "131519",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p><em>Replaces &quot;Refund rules v1&quot; (archived). Valid from 2026-09-15.</em></p>\n<h2>Eligibility (REQ-REF-001)</h2>\n<ul>\n<li>A refund can be requested up to and including <strong>day 30 after the delivery date</strong>. Day 1 is the day after delivery. Dates are compared in UTC.</li>\n<li>Example: delivered on 2026-10-31 &rarr; the last day to request is 2026-11-30.</li>\n<li>Only orders with status <code>delivered</code> and payment status <code>captured</code> or <code>partially_refunded</code> can be refunded.</li>\n<li>Partial refunds are allowed. The total refunded amount can never exceed the captured amount.</li>\n<li>Only the shopper who placed the order, or a support agent, can request a refund.</li>\n</ul>\n\n<h2>Errors</h2>\n<table><tbody>\n<tr><th>Case</th><th>HTTP</th><th>Error code</th></tr>\n<tr><td>Day 31 or later</td><td>422</td><td>REFUND_WINDOW_EXPIRED</td></tr>\n<tr><td>Order not delivered</td><td>422</td><td>ORDER_NOT_DELIVERED</td></tr>\n<tr><td>Payment not captured</td><td>422</td><td>PAYMENT_NOT_CAPTURED</td></tr>\n<tr><td>Amount above the refundable amount</td><td>422</td><td>AMOUNT_EXCEEDS_CAPTURED</td></tr>\n<tr><td>Order belongs to someone else</td><td>403</td><td>FORBIDDEN</td></tr>\n</tbody></table>\n\n<h2>Refund status (REQ-REF-002)</h2>\n<p><code>requested</code> &rarr; <code>approved</code> or <code>rejected</code> &rarr; <code>processing</code> &rarr; <code>completed</code>. A rejected refund always has a <code>rejection_reason</code>. When a refund completes, the payment status becomes <code>refunded</code> (full) or <code>partially_refunded</code>.</p>"
+        }
+      },
+      "status": "current",
+      "title": "Refund rules v2",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=131519",
+        "webui": "/spaces/SF/pages/131519/Refund+rules+v2",
+        "edituiv2": "/spaces/SF/pages/edit-v2/131519",
+        "tinyui": "/x/vwEC"
+      },
+      "labels": {
+        "results": [
+          {
+            "name": "refunds",
+            "id": "98514",
+            "prefix": "global"
+          },
+          {
+            "name": "business-rules",
+            "id": "327709",
+            "prefix": "global"
+          },
+          {
+            "name": "shopflow-seed",
+            "id": "327711",
+            "prefix": "global"
+          },
+          {
+            "name": "access-internal",
+            "id": "327713",
+            "prefix": "global"
+          },
+          {
+            "name": "status-current",
+            "id": "327715",
+            "prefix": "global"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131462",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:09:54.016Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:09:54.016Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 971,
+      "id": "327681",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>Business rules for the three checkout steps. Owner: Maria Lopez (product). Implemented by checkout-service (<code>POST /checkout/quote</code>, <code>POST /checkout/orders</code>).</p>\n\n<h2>Step 1 &mdash; Information (REQ-CHK-001)</h2>\n<ul>\n<li>First name, last name and postal code are required.</li>\n<li>Values are trimmed before the required check; a value of only spaces counts as empty.</li>\n<li>Fields are checked in this order, and only the first error is shown:\n  <ul>\n  <li>&quot;Error: First Name is required&quot;</li>\n  <li>&quot;Error: Last Name is required&quot;</li>\n  <li>&quot;Error: Postal Code is required&quot;</li>\n  </ul></li>\n<li>Maximum length: 50 characters for names, 10 for the postal code.</li>\n</ul>\n\n<h2>Step 2 &mdash; Overview (REQ-CHK-002)</h2>\n<ul>\n<li><strong>Item total</strong> = sum of (price x quantity) of all cart items.</li>\n<li><strong>Tax</strong> = 8% of the item total, rounded half up to 2 decimals. Tax is calculated once on the item total, not per item.</li>\n<li><strong>Total</strong> = item total + tax.</li>\n<li>Example: 2 x $15.99 &rarr; item total $31.98, tax $2.56, total $34.54.</li>\n<li>The overview must show the same items, quantities and prices as the cart.</li>\n</ul>\n\n<h2>Step 3 &mdash; Complete (REQ-CHK-003)</h2>\n<ul>\n<li>The order is created with status <code>placed</code>, then the payment is authorised and captured.</li>\n<li>checkout-service waits up to 30 seconds for payment status <code>captured</code>.</li>\n<li>On <code>captured</code>: show &quot;Thank you for your order!&quot;, empty the cart, hide the badge.</li>\n<li>On <code>failed</code> or timeout: stay on the overview and show &quot;Payment failed, please try again&quot;. The cart is kept.</li>\n</ul>"
+        }
+      },
+      "status": "current",
+      "title": "Checkout and pricing rules",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=327681",
+        "webui": "/spaces/SF/pages/327681/Checkout+and+pricing+rules",
+        "edituiv2": "/spaces/SF/pages/edit-v2/327681",
+        "tinyui": "/x/AQAF"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "checkout",
+            "id": "327703"
+          },
+          {
+            "prefix": "global",
+            "name": "pricing",
+            "id": "327705"
+          },
+          {
+            "prefix": "global",
+            "name": "validation",
+            "id": "327707"
+          },
+          {
+            "prefix": "global",
+            "name": "business-rules",
+            "id": "327709"
+          },
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "access-internal",
+            "id": "327713"
+          },
+          {
+            "prefix": "global",
+            "name": "status-current",
+            "id": "327715"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:10:39.568Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:10:39.568Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 2260,
+      "id": "327717",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>ShopFlow is an online store. Shoppers log in, browse products, fill a cart and check out. The platform is split into a web storefront and seven backend services behind one API gateway (<code>https://api.shopflow.test/v1</code>).</p>\n\n<h2>Services</h2>\n<table><tbody>\n<tr><th>Service</th><th>Owns</th><th>API spec</th><th>Jira component</th></tr>\n<tr><td>storefront-web</td><td>Login page, product list, cart page, checkout pages</td><td>(UI, calls the APIs below)</td><td>auth, catalog, cart, checkout</td></tr>\n<tr><td>auth-service</td><td>Login, logout, sessions, locked accounts, user profiles</td><td><code>storefront.yaml</code> (<code>/auth/*</code>, <code>/users/*</code>)</td><td>auth</td></tr>\n<tr><td>catalog-service</td><td>Products, prices, sorting</td><td><code>storefront.yaml</code> (<code>/products</code>)</td><td>catalog</td></tr>\n<tr><td>cart-service</td><td>Cart items and badge count</td><td><code>storefront.yaml</code> (<code>/cart/*</code>)</td><td>cart</td></tr>\n<tr><td>checkout-service</td><td>Quote (item total, tax, total), placing orders, waiting for payment capture</td><td><code>checkout-orders.yaml</code> (<code>/checkout/*</code>)</td><td>checkout</td></tr>\n<tr><td>order-service</td><td>Orders and order status</td><td><code>checkout-orders.yaml</code> (<code>/orders/*</code>)</td><td>orders</td></tr>\n<tr><td>payment-service</td><td>Adapter to the PayFast payment provider; payment status</td><td><code>payments-refunds.yaml</code> (<code>/payments/*</code>)</td><td>payments</td></tr>\n<tr><td>refund-service</td><td>Refund requests, refund window, refund status</td><td><code>payments-refunds.yaml</code> (<code>/refunds/*</code>)</td><td>refunds</td></tr>\n</tbody></table>\n\n<h2>Dependencies</h2>\n<ul>\n<li><strong>checkout-service</strong> calls cart-service (items), catalog-service (prices), order-service (create order) and payment-service (authorise, capture, then poll <code>GET /payments/{paymentId}/status</code> until <code>captured</code> or <code>failed</code>).</li>\n<li><strong>order-service</strong> reads <code>GET /payments/{paymentId}/status</code> to move an order from <code>placed</code> to <code>paid</code>.</li>\n<li><strong>refund-service</strong> calls order-service (delivery date, order owner) and payment-service (the payment must be <code>captured</code>; refunds are sent to PayFast).</li>\n<li><strong>storefront-web</strong> shows the order confirmation only after checkout-service reports a captured payment.</li>\n</ul>\n\n<h2>Change impact: payment status API</h2>\n<p>A change to <code>GET /payments/{paymentId}/status</code> (response fields or status values) affects checkout-service (order confirmation, KAN-17), order-service (order status mapping, KAN-18), refund-service (refund eligibility, KAN-20) and the storefront confirmation page. Known open issue: KAN-28.</p>\n\n<h2>Data</h2>\n<ul>\n<li>Money is stored as decimal with 2 decimals; the currency is USD.</li>\n<li>All dates and times are UTC.</li>\n<li>Card data never leaves payment-service; other services only see the PayFast payment reference.</li>\n</ul>"
+        }
+      },
+      "status": "current",
+      "title": "ShopFlow architecture overview",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=327717",
+        "webui": "/spaces/SF/pages/327717/ShopFlow+architecture+overview",
+        "edituiv2": "/spaces/SF/pages/edit-v2/327717",
+        "tinyui": "/x/JQAF"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "access-internal",
+            "id": "327713"
+          },
+          {
+            "prefix": "global",
+            "name": "status-current",
+            "id": "327715"
+          },
+          {
+            "prefix": "global",
+            "name": "architecture",
+            "id": "327739"
+          },
+          {
+            "prefix": "global",
+            "name": "services",
+            "id": "327741"
+          },
+          {
+            "prefix": "global",
+            "name": "dependencies",
+            "id": "327743"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    },
+    {
+      "authorId": "5bdc101adabb7e15b087379c",
+      "parentType": "page",
+      "spaceId": "131270",
+      "parentId": "131377",
+      "ownerId": "5bdc101adabb7e15b087379c",
+      "lastOwnerId": null,
+      "createdAt": "2026-12-04T10:10:41.615Z",
+      "version": {
+        "number": 1,
+        "message": "",
+        "minorEdit": false,
+        "authorId": "5bdc101adabb7e15b087379c",
+        "createdAt": "2026-12-04T10:10:41.615Z",
+        "ncsStepVersion": "1"
+      },
+      "position": 2659,
+      "id": "327748",
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<p>The main shopper journeys through the ShopFlow storefront. Each step lists the Jira story and the requirement ID.</p>\n\n<h2>1. Log in</h2>\n<ol>\n<li>The shopper opens the login page and enters username and password (KAN-7, REQ-AUTH-001).</li>\n<li>Wrong credentials show &quot;Epic sadface: Username and password do not match any user in this service&quot; (KAN-8, REQ-AUTH-002).</li>\n<li>A locked account shows &quot;Epic sadface: Sorry, this user has been locked out.&quot; (KAN-9, REQ-AUTH-003).</li>\n<li>Success opens the product list (<code>/inventory.html</code>).</li>\n</ol>\n\n<h2>2. Browse</h2>\n<ol>\n<li>The product list shows name, description, image, price and an &quot;Add to cart&quot; button for each product (KAN-11, REQ-CAT-001).</li>\n<li>The sort dropdown offers Name (A to Z), Name (Z to A), Price (low to high) and Price (high to low) (KAN-12, REQ-CAT-002).</li>\n</ol>\n\n<h2>3. Cart</h2>\n<ol>\n<li>&quot;Add to cart&quot; adds the product, the button changes to &quot;Remove&quot; and the cart badge counts the items (KAN-13, REQ-CART-001).</li>\n<li>&quot;Remove&quot; takes the product out again (KAN-14, REQ-CART-002).</li>\n<li>An empty cart shows no badge (REQ-CART-003).</li>\n</ol>\n\n<h2>4. Checkout</h2>\n<ol>\n<li>Information: first name, last name, postal code (KAN-15, REQ-CHK-001).</li>\n<li>Overview: items, item total, tax, total (KAN-16, REQ-CHK-002).</li>\n<li>Complete: &quot;Thank you for your order!&quot;, the cart is emptied, Back Home returns to the product list (KAN-17, REQ-CHK-003).</li>\n</ol>\n\n<h2>5. Log out</h2>\n<p>The side menu has Logout. It ends the session and shows the login page (KAN-10, REQ-AUTH-004).</p>\n\n<h2>6. After the purchase</h2>\n<p>Shoppers can see their order status and ask for a refund within 30 days of delivery. See &quot;Refund rules v2&quot;.</p>"
+        }
+      },
+      "status": "current",
+      "title": "Storefront user journeys",
+      "_links": {
+        "editui": "/pages/resumedraft.action?draftId=327748",
+        "webui": "/spaces/SF/pages/327748/Storefront+user+journeys",
+        "edituiv2": "/spaces/SF/pages/edit-v2/327748",
+        "tinyui": "/x/RAAF"
+      },
+      "labels": {
+        "results": [
+          {
+            "prefix": "global",
+            "name": "access-public",
+            "id": "65845"
+          },
+          {
+            "prefix": "global",
+            "name": "shopflow-seed",
+            "id": "327711"
+          },
+          {
+            "prefix": "global",
+            "name": "status-current",
+            "id": "327715"
+          },
+          {
+            "prefix": "global",
+            "name": "storefront",
+            "id": "327770"
+          },
+          {
+            "prefix": "global",
+            "name": "user-journey",
+            "id": "327772"
+          },
+          {
+            "prefix": "global",
+            "name": "ux",
+            "id": "327774"
+          }
+        ],
+        "_links": {
+          "base": "https://adarshashetty.atlassian.net/wiki"
+        }
+      }
+    }
+  ],
+  "_links": {
+    "base": "https://adarshashetty.atlassian.net/wiki"
+  }
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Storefront user journeys</title>
+<meta name="confluence-page-id" content="1002">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering">
+<meta name="confluence-labels" content="storefront,user-journey,ux">
+<meta name="confluence-last-modified" content="2026-09-10T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Maria Lopez">
+<meta name="confluence-version" content="4">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="public">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<h1>Storefront user journeys</h1>
+<p>The main shopper journeys through the ShopFlow storefront. Each step lists the Jira story and the requirement ID.</p>
+
+<h2>1. Log in</h2>
+<ol>
+<li>The shopper opens the login page and enters username and password (KAN-7, REQ-AUTH-001).</li>
+<li>Wrong credentials show "Epic sadface: Username and password do not match any user in this service" (KAN-8, REQ-AUTH-002).</li>
+<li>A locked account shows "Epic sadface: Sorry, this user has been locked out." (KAN-9, REQ-AUTH-003).</li>
+<li>Success opens the product list (<code>/inventory.html</code>).</li>
+</ol>
+
+<h2>2. Browse</h2>
+<ol>
+<li>The product list shows name, description, image, price and an "Add to cart" button for each product (KAN-11, REQ-CAT-001).</li>
+<li>The sort dropdown offers Name (A to Z), Name (Z to A), Price (low to high) and Price (high to low) (KAN-12, REQ-CAT-002).</li>
+</ol>
+
+<h2>3. Cart</h2>
+<ol>
+<li>"Add to cart" adds the product, the button changes to "Remove" and the cart badge counts the items (KAN-13, REQ-CART-001).</li>
+<li>"Remove" takes the product out again (KAN-14, REQ-CART-002).</li>
+<li>An empty cart shows no badge (REQ-CART-003).</li>
+</ol>
+
+<h2>4. Checkout</h2>
+<ol>
+<li>Information: first name, last name, postal code (KAN-15, REQ-CHK-001).</li>
+<li>Overview: items, item total, tax, total (KAN-16, REQ-CHK-002).</li>
+<li>Complete: "Thank you for your order!", the cart is emptied, Back Home returns to the product list (KAN-17, REQ-CHK-003).</li>
+</ol>
+
+<h2>5. Log out</h2>
+<p>The side menu has Logout. It ends the session and shows the login page (KAN-10, REQ-AUTH-004).</p>
+
+<h2>6. After the purchase</h2>
+<p>Shoppers can see their order status and ask for a refund within 30 days of delivery. See "Refund rules v2".</p>
+</div>
+</body>
+</html>

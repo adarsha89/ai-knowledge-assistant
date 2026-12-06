@@ -1,0 +1,42 @@
+{
+  "checkout-and-pricing-rules.html": {
+    "id": "327681",
+    "title": "Checkout and pricing rules",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/327681"
+  },
+  "glossary.html": {
+    "id": "65820",
+    "title": "Glossary",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/65820"
+  },
+  "payment-provider-runbook.html": {
+    "id": "65848",
+    "title": "Payment provider integration and incident runbook",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/65848"
+  },
+  "refund-rules-v1.html": {
+    "id": "131496",
+    "title": "Refund rules v1 (archived)",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/131496"
+  },
+  "refund-rules-v2.html": {
+    "id": "131519",
+    "title": "Refund rules v2",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/131519"
+  },
+  "shopflow-architecture-overview.html": {
+    "id": "327717",
+    "title": "ShopFlow architecture overview",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/327717"
+  },
+  "storefront-user-journeys.html": {
+    "id": "327748",
+    "title": "Storefront user journeys",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/327748"
+  },
+  "test-strategy-and-environments.html": {
+    "id": "98523",
+    "title": "Test strategy and environments",
+    "url": "https://adarshashetty.atlassian.net/wiki/spaces/SF/pages/98523"
+  }
+}

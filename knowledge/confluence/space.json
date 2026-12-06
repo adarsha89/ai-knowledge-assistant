@@ -1,0 +1,17 @@
+{
+  "spaceOwnerId": "5bdc101adabb7e15b087379c",
+  "homepageId": "131377",
+  "authorId": "5bdc101adabb7e15b087379c",
+  "createdAt": "2026-12-04T10:09:45.991Z",
+  "icon": null,
+  "name": "ShopFlow Engineering",
+  "key": "SF",
+  "id": "131270",
+  "type": "global",
+  "description": null,
+  "status": "current",
+  "_links": {
+    "webui": "/spaces/SF"
+  },
+  "currentActiveAlias": "SF"
+}

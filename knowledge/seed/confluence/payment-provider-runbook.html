@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment provider integration and incident runbook</title>
+<meta name="confluence-page-id" content="1007">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering > Operations">
+<meta name="confluence-labels" content="payments,payfast,runbook,incident">
+<meta name="confluence-last-modified" content="2026-11-03T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Daniel Kim">
+<meta name="confluence-version" content="9">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="restricted">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<div class="confluence-information-macro confluence-information-macro-note">
+<p><strong>Restricted:</strong> payments team and admins only.</p>
+</div>
+<h1>Payment provider integration and incident runbook</h1>
+
+<h2>Integration</h2>
+<ul>
+<li>payment-service talks to PayFast over HTTPS with an API key stored in the secrets manager under <code>shopflow/payments/payfast-api-key</code>. The key is never in code, tickets or logs.</li>
+<li>PayFast sends webhooks to <code>/internal/payments/webhooks</code>. Each webhook is verified with its HMAC signature and deduplicated by event id.</li>
+<li>Payment statuses map from PayFast states: <code>AUTH_OK → authorized</code>, <code>SETTLED → captured</code>, <code>DECLINED → failed</code>, <code>REFUNDED → refunded</code>.</li>
+</ul>
+
+<h2>Incident: card data in logs</h2>
+<ol>
+<li>Turn off DEBUG logging for payment-service in the affected environment.</li>
+<li>Open a security incident and tell the security lead within 1 hour.</li>
+<li>Purge the affected log streams; record what was deleted and when.</li>
+<li>Rotate the PayFast API key if any request headers were logged.</li>
+<li>Add a regression test that the request logger masks card numbers to the last 4 digits.</li>
+</ol>
+
+<h2>Incident: payments stuck in pending</h2>
+<ol>
+<li>Compare <code>GET /payments/{paymentId}/status</code> with the PayFast dashboard.</li>
+<li>If PayFast shows <code>SETTLED</code>, replay the webhook from the PayFast dashboard.</li>
+<li>Check the webhook deduplication (see KAN-28).</li>
+</ol>
+</div>
+</body>
+</html>

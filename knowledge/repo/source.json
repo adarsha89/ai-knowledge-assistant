@@ -1,0 +1,32 @@
+{
+  "name": "playwright-test-automation",
+  "url": "https://github.com/adarsha89/playwright-test-automation.git",
+  "default_branch": "main",
+  "pinned_commit": "2ad32e650402e8c873a354ad97c7fded894e841e",
+  "pinned_at": "2026-12-04",
+  "clone_to": ".data/repos/playwright-test-automation",
+  "language": "typescript",
+  "include": [
+    "tests/**/*.ts",
+    "pages/**/*.ts",
+    "api/**/*.ts",
+    "fixtures/**/*.ts",
+    "data/**/*.ts",
+    "utils/**/*.ts",
+    "config/**/*.ts",
+    "playwright.config.ts",
+    "README.md",
+    "to_be_automated.md",
+    "Jenkinsfile"
+  ],
+  "exclude": [
+    "node_modules/**",
+    "package-lock.json",
+    ".env",
+    ".env.*",
+    "**/*.svg",
+    "filetree.txt"
+  ],
+  "access": "internal",
+  "notes": "Public demo credentials (standard_user / secret_sauce) in data/saucedemo/ are not secrets; see the redaction allow-list decision in docs/ai-knowledge-assistant/guidance.md."
+}

@@ -1,0 +1,197 @@
+openapi: 3.1.1
+info:
+  title: ShopFlow Payments and Refunds API
+  version: 1.0.0
+  description: |
+    Payment status from the PayFast adapter, refund requests and refund status.
+    Owners: payment-service, refund-service.
+    Consumers of getPaymentStatus: checkout-service (placeOrder), order-service (getOrder),
+    refund-service (createRefund), storefront confirmation page.
+servers:
+  - url: https://api.shopflow.test/v1
+    description: API test environment (API_BASE_URL)
+security:
+  - bearerAuth: []
+tags:
+  - name: payments
+  - name: refunds
+paths:
+  /payments/{paymentId}/status:
+    get:
+      tags: [payments]
+      operationId: getPaymentStatus
+      summary: Get the current payment status
+      x-requirement-ids: [REQ-PAY-001]
+      x-jira: [KAN-19, KAN-28, KAN-34]
+      x-consumers: [checkout-orders.yaml#placeOrder, checkout-orders.yaml#getOrder, payments-refunds.yaml#createRefund]
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^PAY-[0-9]{6}$'
+      responses:
+        '200':
+          description: The payment status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /refunds:
+    post:
+      tags: [refunds]
+      operationId: createRefund
+      summary: Request a refund for a delivered order
+      description: |
+        Refund rules v2: up to and including day 30 after the delivery date (UTC).
+        The order must be delivered and its payment `captured` or `partially_refunded`.
+      x-requirement-ids: [REQ-REF-001]
+      x-jira: [KAN-20, KAN-33]
+      x-depends-on: [checkout-orders.yaml#getOrder, payments-refunds.yaml#getPaymentStatus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+      responses:
+        '201':
+          description: Refund requested
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The order belongs to another shopper (error code FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: |
+            Not refundable. Error codes: REFUND_WINDOW_EXPIRED, ORDER_NOT_DELIVERED,
+            PAYMENT_NOT_CAPTURED, AMOUNT_EXCEEDS_CAPTURED.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /refunds/{refundId}:
+    get:
+      tags: [refunds]
+      operationId: getRefund
+      summary: Get a refund and its status
+      x-requirement-ids: [REQ-REF-002]
+      x-jira: [KAN-21]
+      parameters:
+        - name: refundId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^RF-[0-9]{6}$'
+      responses:
+        '200':
+          description: The refund
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The refund belongs to another shopper's order (error code FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Unauthorized:
+      description: Missing or invalid token (error code UNAUTHORIZED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found (error code NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Money:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+    PaymentStatus:
+      type: object
+      required: [payment_id, status, amount, captured_amount, provider_reference, updated_at]
+      properties:
+        payment_id:
+          type: string
+        status:
+          type: string
+          enum: [pending, authorized, captured, failed, refunded, partially_refunded]
+        amount:
+          $ref: '#/components/schemas/Money'
+        captured_amount:
+          $ref: '#/components/schemas/Money'
+        provider_reference:
+          type: string
+          description: PayFast payment reference. Card data is never returned.
+        updated_at:
+          type: string
+          format: date-time
+    RefundRequest:
+      type: object
+      required: [order_id, amount, reason]
+      properties:
+        order_id:
+          type: string
+          pattern: '^ORD-[0-9]{6}$'
+        amount:
+          $ref: '#/components/schemas/Money'
+        reason:
+          type: string
+          maxLength: 500
+    Refund:
+      type: object
+      required: [refund_id, order_id, amount, status, requested_at]
+      properties:
+        refund_id:
+          type: string
+        order_id:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum: [requested, approved, rejected, processing, completed]
+        rejection_reason:
+          type: [string, 'null']
+          description: Always set when the status is rejected.
+        requested_at:
+          type: string
+          format: date-time

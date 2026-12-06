@@ -1,0 +1,341 @@
+openapi: 3.1.1
+info:
+  title: ShopFlow Storefront API
+  version: 1.1.0
+  description: |
+    Authentication, user profiles, products and cart for the ShopFlow storefront.
+    Owners: auth-service, catalog-service, cart-service.
+    `x-requirement-ids` and `x-jira` on each operation link it to requirements and Jira issues.
+servers:
+  - url: https://api.shopflow.test/v1
+    description: API test environment (API_BASE_URL)
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: users
+  - name: products
+  - name: cart
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Log in and get a session token
+      x-requirement-ids: [REQ-AUTH-001, REQ-AUTH-002, REQ-AUTH-003]
+      x-jira: [KAN-7, KAN-8, KAN-9]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Username and password do not match any user (error code INVALID_CREDENTIALS)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '423':
+          description: The account is locked (error code ACCOUNT_LOCKED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: End the session and invalidate the token
+      x-requirement-ids: [REQ-AUTH-004]
+      x-jira: [KAN-10]
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users:
+    post:
+      tags: [users]
+      operationId: createUser
+      summary: Create a user
+      x-requirement-ids: [REQ-USR-001]
+      x-jira: [KAN-22]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: A user with this email already exists (error code EMAIL_TAKEN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /users/{id}:
+    get:
+      tags: [users]
+      operationId: getUser
+      summary: Get a user by id
+      x-requirement-ids: [REQ-USR-001]
+      x-jira: [KAN-22]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /products:
+    get:
+      tags: [products]
+      operationId: listProducts
+      summary: List active products
+      description: Products with the same price are ordered by name (A to Z).
+      x-requirement-ids: [REQ-CAT-001, REQ-CAT-002]
+      x-jira: [KAN-11, KAN-12, KAN-31]
+      parameters:
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [name_asc, name_desc, price_asc, price_desc]
+            default: name_asc
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /cart:
+    get:
+      tags: [cart]
+      operationId: getCart
+      summary: Get the shopper's cart
+      x-requirement-ids: [REQ-CART-001, REQ-CART-003]
+      x-jira: [KAN-13]
+      responses:
+        '200':
+          description: The cart. `badge_count` is null when the cart is empty (no badge is shown).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /cart/items:
+    post:
+      tags: [cart]
+      operationId: addCartItem
+      summary: Add a product to the cart
+      x-requirement-ids: [REQ-CART-001]
+      x-jira: [KAN-13]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id]
+              properties:
+                product_id:
+                  type: string
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  default: 1
+      responses:
+        '200':
+          description: The updated cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /cart/items/{productId}:
+    delete:
+      tags: [cart]
+      operationId: removeCartItem
+      summary: Remove a product from the cart
+      x-requirement-ids: [REQ-CART-002, REQ-CART-003]
+      x-jira: [KAN-14, KAN-30]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The updated cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Unauthorized:
+      description: Missing or invalid token (error code UNAUTHORIZED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found (error code NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Invalid request (error code VALIDATION_ERROR)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          examples: [ACCOUNT_LOCKED]
+        message:
+          type: string
+          examples: ['Epic sadface: Sorry, this user has been locked out.']
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      required: [token, expires_at]
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    CreateUserRequest:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+    Product:
+      type: object
+      required: [id, name, description, price, image_url]
+      properties:
+        id:
+          type: string
+          examples: [sauce-labs-backpack]
+        name:
+          type: string
+          examples: [Sauce Labs Backpack]
+        description:
+          type: string
+        price:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+          description: Price in USD as a decimal string
+          examples: ['29.99']
+        image_url:
+          type: string
+          format: uri
+    CartItem:
+      type: object
+      required: [product_id, name, quantity, price]
+      properties:
+        product_id:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        price:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+    Cart:
+      type: object
+      required: [items, badge_count]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        badge_count:
+          type: [integer, 'null']
+          minimum: 1

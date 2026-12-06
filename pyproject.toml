@@ -1,0 +1,93 @@
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[project]
+name = "ai-knowledge-assistant"
+version = "0.1.0"
+description = "RAG + MCP knowledge assistant for the ShopFlow store: cited answers, impact analysis and test scenarios"
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [
+    { name = "Adarsha Shetty", email = "adarsha.shetty.1989@gmail.com" },
+]
+dependencies = [
+    "ai-qe-core[anthropic,ollama,openai]>=0.3.0,<0.4",
+    "bm25s>=0.3.17",
+    "chromadb>=1.5.9",
+    "fastapi[standard]>=0.165.1",
+    "fastembed>=0.9.1",
+    "httpx>=0.29.0",
+    "langchain>=1.5.2",
+    "langchain-chroma>=1.2.0",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-ollama>=1.2.0",
+    "langchain-openai>=1.8.7",
+    "langchain-text-splitters>=1.2.0",
+    "langfuse>=5.3.0",
+    "langgraph>=1.2.25",
+    "mcp>=1.30.0,<2",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "streamlit>=1.68.0",
+    "tree-sitter>=0.27.0",
+    "tree-sitter-typescript>=0.23.2",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-mock>=3.17.0",
+    "pytest-socket>=0.8.1",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+    "time-machine>=3.6.0",
+    "types-pyyaml>=6.0.12.20261122",
+]
+eval = [
+    "deepeval>=4.3.7",
+]
+
+[tool.uv.build-backend]          # flat `app/` package instead of src/<name>/
+module-name = "app"
+module-root = ""
+
+[tool.uv.sources]
+ai-qe-core = { index = "python-package-management" }   # this package comes only from GitLab
+
+[[tool.uv.index]]
+name = "python-package-management"
+url = "https://gitlab.com/api/v4/projects/89892194/packages/pypi/simple"
+explicit = true                                       # ...and GitLab serves nothing else
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["knowledge"]   # corpus + the coach's one-off seed script, not app code
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]   # asserts; fake tokens/passwords in fixtures
+"evaluation/**" = ["S101"]
+
+[tool.mypy]
+packages = ["app", "ui", "evaluation"]
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers -ra --disable-socket --allow-unix-socket -m 'not integration and not e2e and not live'"
+markers = [
+    "integration: real local dependency (Ollama, Chroma on disk); add enable_socket too",
+    "live: calls the real Jira/Confluence Cloud or GitHub; needs ATLASSIAN_* in .env; add enable_socket too",
+    "e2e: browser journeys",
+    "eval: LLM-judged DeepEval evaluations",
+]

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Refund rules v2</title>
+<meta name="confluence-page-id" content="1005">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering > Business rules">
+<meta name="confluence-labels" content="refunds,business-rules">
+<meta name="confluence-last-modified" content="2026-09-15T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Maria Lopez">
+<meta name="confluence-version" content="2">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="internal">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<p><em>Replaces "Refund rules v1" (archived). Valid from 2026-09-15.</em></p>
+<h1>Refund rules v2</h1>
+
+<h2>Eligibility (REQ-REF-001)</h2>
+<ul>
+<li>A refund can be requested up to and including <strong>day 30 after the delivery date</strong>. Day 1 is the day after delivery. Dates are compared in UTC.</li>
+<li>Example: delivered on 2026-10-31 → the last day to request is 2026-11-30.</li>
+<li>Only orders with status <code>delivered</code> and payment status <code>captured</code> or <code>partially_refunded</code> can be refunded.</li>
+<li>Partial refunds are allowed. The total refunded amount can never exceed the captured amount.</li>
+<li>Only the shopper who placed the order, or a support agent, can request a refund.</li>
+</ul>
+
+<h2>Errors</h2>
+<table class="confluenceTable">
+<tr><th>Case</th><th>HTTP</th><th>Error code</th></tr>
+<tr><td>Day 31 or later</td><td>422</td><td>REFUND_WINDOW_EXPIRED</td></tr>
+<tr><td>Order not delivered</td><td>422</td><td>ORDER_NOT_DELIVERED</td></tr>
+<tr><td>Payment not captured</td><td>422</td><td>PAYMENT_NOT_CAPTURED</td></tr>
+<tr><td>Amount above the refundable amount</td><td>422</td><td>AMOUNT_EXCEEDS_CAPTURED</td></tr>
+<tr><td>Order belongs to someone else</td><td>403</td><td>FORBIDDEN</td></tr>
+</table>
+
+<h2>Refund status (REQ-REF-002)</h2>
+<p><code>requested</code> → <code>approved</code> or <code>rejected</code> → <code>processing</code> → <code>completed</code>. A rejected refund always has a <code>rejection_reason</code>. When a refund completes, the payment status becomes <code>refunded</code> (full) or <code>partially_refunded</code>.</p>
+</div>
+</body>
+</html>

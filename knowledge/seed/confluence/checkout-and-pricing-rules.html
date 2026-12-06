@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout and pricing rules</title>
+<meta name="confluence-page-id" content="1003">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering > Business rules">
+<meta name="confluence-labels" content="checkout,pricing,validation,business-rules">
+<meta name="confluence-last-modified" content="2026-09-20T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Maria Lopez">
+<meta name="confluence-version" content="5">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="internal">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<h1>Checkout and pricing rules</h1>
+<p>Business rules for the three checkout steps. Owner: Maria Lopez (product). Implemented by checkout-service (<code>POST /checkout/quote</code>, <code>POST /checkout/orders</code>).</p>
+
+<h2>Step 1 — Information (REQ-CHK-001)</h2>
+<ul>
+<li>First name, last name and postal code are required.</li>
+<li>Values are trimmed before the required check; a value of only spaces counts as empty.</li>
+<li>Fields are checked in this order, and only the first error is shown:
+  <ul>
+  <li>"Error: First Name is required"</li>
+  <li>"Error: Last Name is required"</li>
+  <li>"Error: Postal Code is required"</li>
+  </ul></li>
+<li>Maximum length: 50 characters for names, 10 for the postal code.</li>
+</ul>
+
+<h2>Step 2 — Overview (REQ-CHK-002)</h2>
+<ul>
+<li><strong>Item total</strong> = sum of (price x quantity) of all cart items.</li>
+<li><strong>Tax</strong> = 8% of the item total, rounded half up to 2 decimals. Tax is calculated once on the item total, not per item.</li>
+<li><strong>Total</strong> = item total + tax.</li>
+<li>Example: 2 x $15.99 → item total $31.98, tax $2.56, total $34.54.</li>
+<li>The overview must show the same items, quantities and prices as the cart.</li>
+</ul>
+
+<h2>Step 3 — Complete (REQ-CHK-003)</h2>
+<ul>
+<li>The order is created with status <code>placed</code>, then the payment is authorised and captured.</li>
+<li>checkout-service waits up to 30 seconds for payment status <code>captured</code>.</li>
+<li>On <code>captured</code>: show "Thank you for your order!", empty the cart, hide the badge.</li>
+<li>On <code>failed</code> or timeout: stay on the overview and show "Payment failed, please try again". The cart is kept.</li>
+</ul>
+</div>
+</body>
+</html>

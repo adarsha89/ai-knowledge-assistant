@@ -1,0 +1,235 @@
+openapi: 3.1.1
+info:
+  title: ShopFlow Checkout and Orders API
+  version: 1.0.1
+  description: |
+    Checkout quote, placing orders and order status. Owners: checkout-service, order-service.
+    checkout-service depends on payment-service (`GET /payments/{paymentId}/status` in payments-refunds.yaml).
+servers:
+  - url: https://api.shopflow.test/v1
+    description: API test environment (API_BASE_URL)
+security:
+  - bearerAuth: []
+tags:
+  - name: checkout
+  - name: orders
+paths:
+  /checkout/quote:
+    post:
+      tags: [checkout]
+      operationId: createCheckoutQuote
+      summary: Validate shopper information and calculate the price summary
+      description: |
+        Tax is 8% of the item total, rounded half up to 2 decimals, calculated once on the item total.
+        Names and postal code are trimmed before the required check.
+      x-requirement-ids: [REQ-CHK-001, REQ-CHK-002]
+      x-jira: [KAN-15, KAN-16, KAN-29, KAN-32]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopperInfo'
+      responses:
+        '200':
+          description: Price summary for the current cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          description: |
+            Missing field (error codes FIRST_NAME_REQUIRED, LAST_NAME_REQUIRED, POSTAL_CODE_REQUIRED, checked in that order)
+            or empty cart (CART_EMPTY)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /checkout/orders:
+    post:
+      tags: [checkout]
+      operationId: placeOrder
+      summary: Place the order and capture the payment
+      description: |
+        Creates the order (status `placed`), authorises and captures the payment, then polls
+        `GET /payments/{paymentId}/status` for up to 30 seconds. On `captured` the cart is emptied.
+      x-requirement-ids: [REQ-CHK-003]
+      x-jira: [KAN-17, KAN-28]
+      x-depends-on: [payments-refunds.yaml#getPaymentStatus]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quote_id, payment_method_token]
+              properties:
+                quote_id:
+                  type: string
+                payment_method_token:
+                  type: string
+                  description: Token from the PayFast card form. Card numbers are never sent to this API.
+      responses:
+        '201':
+          description: Order placed and payment captured
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment failed or not captured within 30 seconds (error code PAYMENT_FAILED). The cart is kept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: The cart changed after the quote (error code QUOTE_OUTDATED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{orderId}:
+    get:
+      tags: [orders]
+      operationId: getOrder
+      summary: Get an order with its status
+      description: The status moves from `placed` to `paid` only when the payment status is `captured`.
+      x-requirement-ids: [REQ-ORD-001]
+      x-jira: [KAN-18, KAN-28]
+      x-depends-on: [payments-refunds.yaml#getPaymentStatus]
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The order belongs to another shopper (error code FORBIDDEN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^ORD-[0-9]{6}$'
+        examples: [ORD-100231]
+  responses:
+    Unauthorized:
+      description: Missing or invalid token (error code UNAUTHORIZED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found (error code NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    Money:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+      description: Amount in USD as a decimal string
+    ShopperInfo:
+      type: object
+      required: [first_name, last_name, postal_code]
+      properties:
+        first_name:
+          type: string
+          maxLength: 50
+        last_name:
+          type: string
+          maxLength: 50
+        postal_code:
+          type: string
+          maxLength: 10
+    Quote:
+      type: object
+      required: [quote_id, items, item_total, tax, total, tax_rate]
+      properties:
+        quote_id:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            required: [product_id, name, quantity, price]
+            properties:
+              product_id:
+                type: string
+              name:
+                type: string
+              quantity:
+                type: integer
+              price:
+                $ref: '#/components/schemas/Money'
+        item_total:
+          $ref: '#/components/schemas/Money'
+        tax_rate:
+          type: string
+          const: '0.08'
+        tax:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+      examples:
+        - quote_id: Q-5521
+          items:
+            - {product_id: sauce-labs-bolt-t-shirt, name: Sauce Labs Bolt T-Shirt, quantity: 2, price: '15.99'}
+          item_total: '31.98'
+          tax_rate: '0.08'
+          tax: '2.56'
+          total: '34.54'
+    Order:
+      type: object
+      required: [order_id, status, payment_id, item_total, tax, total, created_at]
+      properties:
+        order_id:
+          type: string
+        status:
+          type: string
+          enum: [placed, paid, shipped, delivered, cancelled]
+        payment_id:
+          type: string
+        item_total:
+          $ref: '#/components/schemas/Money'
+        tax:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+        created_at:
+          type: string
+          format: date-time
+        delivered_at:
+          type: [string, 'null']
+          format: date-time

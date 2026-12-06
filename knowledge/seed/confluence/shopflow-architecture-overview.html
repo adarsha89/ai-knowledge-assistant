@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShopFlow architecture overview</title>
+<meta name="confluence-page-id" content="1001">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering">
+<meta name="confluence-labels" content="architecture,services,dependencies">
+<meta name="confluence-last-modified" content="2026-10-05T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Daniel Kim">
+<meta name="confluence-version" content="7">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="internal">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<h1>ShopFlow architecture overview</h1>
+<p>ShopFlow is an online store. Shoppers log in, browse products, fill a cart and check out. The platform is split into a web storefront and seven backend services behind one API gateway (<code>https://api.shopflow.test/v1</code>).</p>
+
+<h2>Services</h2>
+<table class="confluenceTable">
+<tr><th>Service</th><th>Owns</th><th>API spec</th><th>Jira component</th></tr>
+<tr><td>storefront-web</td><td>Login page, product list, cart page, checkout pages</td><td>(UI, calls the APIs below)</td><td>auth, catalog, cart, checkout</td></tr>
+<tr><td>auth-service</td><td>Login, logout, sessions, locked accounts, user profiles</td><td><code>storefront.yaml</code> (<code>/auth/*</code>, <code>/users/*</code>)</td><td>auth</td></tr>
+<tr><td>catalog-service</td><td>Products, prices, sorting</td><td><code>storefront.yaml</code> (<code>/products</code>)</td><td>catalog</td></tr>
+<tr><td>cart-service</td><td>Cart items and badge count</td><td><code>storefront.yaml</code> (<code>/cart/*</code>)</td><td>cart</td></tr>
+<tr><td>checkout-service</td><td>Quote (item total, tax, total), placing orders, waiting for payment capture</td><td><code>checkout-orders.yaml</code> (<code>/checkout/*</code>)</td><td>checkout</td></tr>
+<tr><td>order-service</td><td>Orders and order status</td><td><code>checkout-orders.yaml</code> (<code>/orders/*</code>)</td><td>orders</td></tr>
+<tr><td>payment-service</td><td>Adapter to the PayFast payment provider; payment status</td><td><code>payments-refunds.yaml</code> (<code>/payments/*</code>)</td><td>payments</td></tr>
+<tr><td>refund-service</td><td>Refund requests, refund window, refund status</td><td><code>payments-refunds.yaml</code> (<code>/refunds/*</code>)</td><td>refunds</td></tr>
+</table>
+
+<h2>Dependencies</h2>
+<ul>
+<li><strong>checkout-service</strong> calls cart-service (items), catalog-service (prices), order-service (create order) and payment-service (authorise, capture, then poll <code>GET /payments/{paymentId}/status</code> until <code>captured</code> or <code>failed</code>).</li>
+<li><strong>order-service</strong> reads <code>GET /payments/{paymentId}/status</code> to move an order from <code>placed</code> to <code>paid</code>.</li>
+<li><strong>refund-service</strong> calls order-service (delivery date, order owner) and payment-service (the payment must be <code>captured</code>; refunds are sent to PayFast).</li>
+<li><strong>storefront-web</strong> shows the order confirmation only after checkout-service reports a captured payment.</li>
+</ul>
+
+<h2>Change impact: payment status API</h2>
+<p>A change to <code>GET /payments/{paymentId}/status</code> (response fields or status values) affects checkout-service (order confirmation, KAN-17), order-service (order status mapping, KAN-18), refund-service (refund eligibility, KAN-20) and the storefront confirmation page. Known open issue: KAN-28.</p>
+
+<h2>Data</h2>
+<ul>
+<li>Money is stored as decimal with 2 decimals; the currency is USD.</li>
+<li>All dates and times are UTC.</li>
+<li>Card data never leaves payment-service; other services only see the PayFast payment reference.</li>
+</ul>
+</div>
+</body>
+</html>

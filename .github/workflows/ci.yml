@@ -1,0 +1,76 @@
+# Step 9 CI. Lives at the root of THIS project (the folder becomes its own git repo, like
+# Project 1); in a monorepo move it to the repo root and add defaults.run.working-directory.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      evals:
+        description: "Run the golden-set evaluation on the self-hosted Ollama runner"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read # least privilege for every job
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true # keyed on uv.lock
+      # --locked: fails when pyproject.toml and uv.lock disagree. ai-qe-core comes from the
+      # public GitLab registry (anonymous read), so CI needs no package credentials.
+      # dev group only: tests/ provably runs without deepeval.
+      - run: uv sync --locked --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # addopts: --disable-socket, -m 'not integration and not e2e and not live'. Fake chat
+      # models, fake embeddings, a throwaway Chroma per test, the recorded corpus in knowledge/.
+      - run: uv run pytest --junitxml=reports/junit.xml
+      # mypy also checks evaluation/, which imports deepeval: add the eval group now.
+      - run: uv sync --locked --all-groups
+      - run: uv run mypy
+      - run: uv run mypy --strict tests
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: junit
+          path: reports/junit.xml
+
+  evals:
+    # Manual only: slow, model-noisy, and a fork PR must never run code on a self-hosted
+    # runner. The runner is a Mac with Ollama and the models pulled (qwen2.5:14b-instruct,
+    # nomic-embed-text, mistral-small:22b as the judge).
+    if: github.event_name == 'workflow_dispatch' && inputs.evals
+    needs: test
+    runs-on: [self-hosted, ollama]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked --all-groups
+      - run: uv run python -m app.ingestion # recorded Jira/Confluence: no Atlassian token
+      - run: uv run python -m evaluation run # saves reports/eval/<run>.json + prompt metrics
+      - run: uv run pytest evaluation --junitxml=reports/eval-junit.xml
+        continue-on-error: true # a failing case must still upload the report
+      - run: uv run python -m evaluation report
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-report
+          path: |
+            reports/eval/
+            reports/eval-report.md
+            reports/eval-junit.xml
+            reports/prompt-metrics.json

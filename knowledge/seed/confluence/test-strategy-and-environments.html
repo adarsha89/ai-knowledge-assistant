@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test strategy and environments</title>
+<meta name="confluence-page-id" content="1006">
+<meta name="confluence-space-key" content="SF">
+<meta name="confluence-space-name" content="ShopFlow Engineering">
+<meta name="confluence-ancestors" content="ShopFlow Engineering > Quality">
+<meta name="confluence-labels" content="testing,automation,playwright,traceability">
+<meta name="confluence-last-modified" content="2026-10-30T10:00:00Z">
+<meta name="confluence-last-modified-by" content="Asha Rao">
+<meta name="confluence-version" content="6">
+<meta name="confluence-status" content="current">
+<meta name="confluence-restriction" content="public">
+</head>
+<body>
+<div id="main-content" class="wiki-content">
+<h1>Test strategy and environments</h1>
+
+<h2>Repositories</h2>
+<ul>
+<li><strong>playwright-test-automation</strong> (<code>https://github.com/adarsha89/playwright-test-automation</code>): Playwright + TypeScript UI and API tests. Page objects in <code>pages/saucedemo/</code>, specs in <code>tests/ui/</code> and <code>tests/api/</code>, CI in <code>Jenkinsfile</code>.</li>
+<li>Manual test cases live in the test case export (<code>test_cases.csv</code>), one row per case, linked to requirement IDs.</li>
+</ul>
+
+<h2>Environments</h2>
+<table class="confluenceTable">
+<tr><th>Environment</th><th>Used for</th><th>URL</th></tr>
+<tr><td>UI test environment</td><td>UI tests. The public SauceDemo demo store stands in for the ShopFlow storefront: it has the same login, product list, cart and checkout pages.</td><td><code>https://www.saucedemo.com/</code> (<code>SAUCEDEMO_BASE_URL</code>)</td></tr>
+<tr><td>API test environment</td><td>API tests against the ShopFlow API</td><td><code>API_BASE_URL</code></td></tr>
+<tr><td>Staging</td><td>Exploratory and payment sandbox tests</td><td>internal</td></tr>
+</table>
+<p>The UI test accounts are public demo accounts (<code>standard_user</code>, <code>locked_out_user</code>). They are not secrets.</p>
+
+<h2>Tagging and traceability</h2>
+<ul>
+<li>Every Playwright test has a priority tag (<code>@p0</code> to <code>@p3</code>), a suite tag (<code>@smoke</code>, <code>@regression</code>, <code>@api</code>) and one unique scenario tag, e.g. <code>@cart-add-product</code>.</li>
+<li>The Jira field <strong>Test tags</strong> on a story lists the scenario tags that test it. This is the link from requirement to automated test.</li>
+<li>A requirement is <strong>covered</strong> when at least one automated test or manual test case is linked to it and checks all its acceptance criteria; <strong>partly covered</strong> when only some criteria are checked.</li>
+</ul>
+
+<h2>Current automated coverage</h2>
+<table class="confluenceTable">
+<tr><th>Scenario tag</th><th>Spec</th><th>Requirement</th></tr>
+<tr><td>@login-valid-credentials</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-001</td></tr>
+<tr><td>@login-invalid-password</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-002</td></tr>
+<tr><td>@login-locked-out-user</td><td>tests/ui/saucedemo/login.spec.ts</td><td>REQ-AUTH-003</td></tr>
+<tr><td>@cart-add-product</td><td>tests/ui/saucedemo/cart.spec.ts</td><td>REQ-CART-001, REQ-CART-003 (empty cart only)</td></tr>
+<tr><td>@api-fetch-user-by-id, @api-create-user</td><td>tests/api/example.spec.ts</td><td>REQ-USR-001</td></tr>
+</table>
+<p>Planned: the complete purchase journey (KAN-27, <code>to_be_automated.md</code>).</p>
+
+<h2>Quality gates</h2>
+<ul>
+<li>Jenkins runs all projects (chromium, firefox, webkit, api) on every pull request; <code>@smoke</code> must pass before merge.</li>
+<li>Mutation testing (<code>MUTATION_ENABLED=true</code>) runs weekly on <code>@mutation-target</code> tests.</li>
+</ul>
+</div>
+</body>
+</html>
