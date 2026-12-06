@@ -37,9 +37,28 @@ class EvalRun(BaseModel):
     prompt_version: str  # the full id: assistant_system@v2#<template hash>/<values hash>
     chat_model: str
     runs: list[CaseRun]
+    rerun: list[str] = []  # cases re-run after an agent error (`run --rerun-errors`)
 
     def by_id(self) -> dict[str, CaseRun]:
         return {r.case_id: r for r in self.runs}
+
+
+def describe(error: BaseException) -> str:
+    """The leaf cause: "ExceptionGroup: unhandled errors in a TaskGroup" alone says nothing."""
+    while isinstance(error, BaseExceptionGroup) and error.exceptions:
+        error = error.exceptions[0]
+    return f"{type(error).__name__}: {error}"[:500]
+
+
+def with_reruns(original: EvalRun, again: EvalRun) -> EvalRun:
+    """The original run with the re-run cases replaced; which ones is recorded."""
+    fresh = again.by_id()
+    return original.model_copy(
+        update={
+            "runs": [fresh.get(r.case_id, r) for r in original.runs],
+            "rerun": sorted({*original.rerun, *fresh}),
+        }
+    )
 
 
 async def run_cases(
@@ -64,7 +83,7 @@ async def run_cases(
             except Exception as error:  # noqa: BLE001 - one broken case must not stop the run
                 run = CaseRun(
                     case_id=case.id,
-                    error=f"{type(error).__name__}: {error}",
+                    error=describe(error),
                     latency_s=time.perf_counter() - start,
                 )
             runs.append(run)

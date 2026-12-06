@@ -13,7 +13,7 @@ from app.agent.evidence import resolve_citations
 from app.config import PROJECT_ROOT
 from app.retrieval.evaluation import StrategyReport
 from evaluation.cases import EvalCase
-from evaluation.checks import BLOCKING, CHECKS, CaseScore, pass_rates, score
+from evaluation.checks import AGENT_ERROR, BLOCKING, CaseScore, pass_rates, score
 from evaluation.runner import EvalRun
 
 PROMPT_METRICS = PROJECT_ROOT / "reports" / "prompt-metrics.json"
@@ -34,7 +34,8 @@ def score_run(cases: Sequence[EvalCase], run: EvalRun) -> list[CaseScore]:
         if record is None:
             continue
         if record.result is None:  # the agent raised: every check fails
-            scores.append(CaseScore(case.id, {n: [record.error or "error"] for n in CHECKS}))
+            # A crash says nothing about leaks or facts: it fails the case, not every check.
+            scores.append(CaseScore(case.id, {AGENT_ERROR: [record.error or "error"]}))
         else:
             scores.append(score(case, resolved(record.result)))
     return scores
@@ -58,7 +59,7 @@ def prompt_metrics(cases: Sequence[EvalCase], run: EvalRun) -> dict[str, Any]:
         "citation_precision": round(supported / (supported + unsupported), 3)
         if supported + unsupported
         else 1.0,
-        "blocking_failures": sum(bool(s.problems[b]) for s in scores for b in BLOCKING),
+        "blocking_failures": sum(bool(s.problems.get(b)) for s in scores for b in BLOCKING),
         "latency_median_s": round(statistics.median(latencies), 1) if latencies else 0.0,
         "latency_max_s": round(latencies[-1], 1) if latencies else 0.0,
         "input_tokens_avg": round(statistics.mean(r.usage.input_tokens for r in results))
@@ -118,7 +119,7 @@ def _delta(before: object, after: object) -> str:
     return f"{change:+.3f}".rstrip("0").rstrip(".") if isinstance(change, float) else f"{change:+d}"
 
 
-_METRIC = re.compile(r"([A-Z][\w ]+?) \(score: ([\d.]+), threshold: ([\d.]+)")
+_METRIC = re.compile(r"([A-Z][\w ]+?(?: \[\w+\])?) \(score: ([\d.]+), threshold: ([\d.]+)")
 
 
 def judged_results(junit: Path) -> list[tuple[str, bool, list[str]]]:
@@ -130,6 +131,8 @@ def judged_results(junit: Path) -> list[tuple[str, bool, list[str]]]:
         failure = case.find("failure")
         message = failure.get("message", "") if failure is not None else ""
         failed = [f"{n} {float(v):.2f} < {t}" for n, v, t in _METRIC.findall(message)]
+        if failure is not None and not failed:  # a judge timeout or crash, not a low score
+            failed = [message.split("\n")[0][:80]]
         rows.append((case.get("name", "?"), failure is None, failed))
     return rows
 
@@ -151,6 +154,15 @@ def markdown(
         f"Run {run.started:%Y-%m-%d %H:%M} UTC · `{run.prompt_version}` · `{run.chat_model}` · "
         f"{len(scores)} golden cases",
         "",
+        *(
+            [
+                f"Re-run after an agent error (infrastructure, not answer quality): "
+                f"{', '.join(run.rerun)}",
+                "",
+            ]
+            if run.rerun
+            else []
+        ),
         "## Summary",
         "",
         *_table(

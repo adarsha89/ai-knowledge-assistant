@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 
@@ -106,3 +108,10 @@ def test_anthropic_key_is_never_printed(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-dummy")
     s = Settings()
     assert "sk-ant-dummy" not in repr(s) and "sk-ant-dummy" not in s.model_dump_json()
+
+
+def test_env_local_overrides_env(tmp_path: Path) -> None:
+    (tmp_path / ".env").write_text("APP_RETRIEVAL_K=4\nAPP_TRACING_ENVIRONMENT=shared\n")
+    (tmp_path / ".env.local").write_text("APP_RETRIEVAL_K=7\n")
+    s = Settings(_env_file=(tmp_path / ".env", tmp_path / ".env.local"))  # type: ignore[call-arg]
+    assert (s.retrieval_k, s.tracing_environment) == (7, "shared")

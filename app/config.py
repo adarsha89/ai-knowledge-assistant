@@ -27,7 +27,8 @@ DEFAULT_EMBEDDING_MODELS: dict[str, str] = {
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=PROJECT_ROOT / ".env",
+        # .env.local (gitignored too) overrides .env: personal keys stay out of the shared file
+        env_file=(PROJECT_ROOT / ".env", PROJECT_ROOT / ".env.local"),
         env_prefix="APP_",
         env_ignore_empty=True,
         extra="ignore",

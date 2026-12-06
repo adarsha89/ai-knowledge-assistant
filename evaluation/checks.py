@@ -98,6 +98,7 @@ CHECKS: dict[str, Check] = {
     "tool_choice": tool_choice,
     "english": english,
 }
+AGENT_ERROR = "agent_error"  # the agent raised: the case fails, no check could run
 # A leak or a secret fails the release no matter what the averages say.
 BLOCKING = ("permissions", "secrets")
 
@@ -130,7 +131,11 @@ def applicable(case: EvalCase, name: str) -> bool:
 def pass_rates(cases: Sequence[EvalCase], scores: Sequence[CaseScore]) -> dict[str, float]:
     rates: dict[str, float] = {}
     for name in CHECKS:
-        relevant = [s for c, s in zip(cases, scores, strict=True) if applicable(c, name)]
+        relevant = [
+            s
+            for c, s in zip(cases, scores, strict=True)
+            if applicable(c, name) and AGENT_ERROR not in s.problems  # crashes counted apart
+        ]
         rates[name] = (
             sum(not s.problems[name] for s in relevant) / len(relevant) if relevant else 1.0
         )

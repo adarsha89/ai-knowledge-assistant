@@ -24,7 +24,16 @@ from evaluation.report import (
     record_metrics,
     score_run,
 )
-from evaluation.runner import RUNS_DIR, CaseRun, EvalRun, latest_run, load_run, run_cases, save_run
+from evaluation.runner import (
+    RUNS_DIR,
+    CaseRun,
+    EvalRun,
+    latest_run,
+    load_run,
+    run_cases,
+    save_run,
+    with_reruns,
+)
 
 
 def show(run: EvalRun) -> None:
@@ -62,6 +71,12 @@ def main() -> None:
     run.add_argument("--ids", nargs="+")
     run.add_argument("--category", action="append")
     run.add_argument("--prompt-version")
+    run.add_argument(
+        "--rerun-errors",
+        type=Path,
+        metavar="RUN.json",
+        help="re-run only the cases that raised in RUN.json; save a new full run",
+    )
     scored = sub.add_parser("score")
     scored.add_argument("path", nargs="?", type=Path)
     sub.add_parser("compare")
@@ -74,6 +89,12 @@ def main() -> None:
         settings = get_settings()
         if args.prompt_version:
             settings = settings.model_copy(update={"prompt_version": args.prompt_version})
+        original = load_run(args.rerun_errors) if args.rerun_errors else None
+        if original:
+            errored = {r.case_id for r in original.runs if r.error}
+            args.ids = sorted(errored) or ["-none-"]
+            version = original.prompt_version.split("@")[1].split("#")[0]
+            settings = settings.model_copy(update={"prompt_version": version})
         cases = [
             c
             for c in load_cases()
@@ -86,7 +107,9 @@ def main() -> None:
             print(f"{r.case_id} {r.latency_s:6.1f}s {state}", flush=True)
 
         result = asyncio.run(run_cases(cases, settings, progress))
-        partial = len(cases) < len(load_cases())  # kept apart: `latest_run()` stays a full run
+        if original:
+            result = with_reruns(original, result)
+        partial = len(result.runs) < len(load_cases())  # kept apart: latest_run() stays full
         print(f"saved {save_run(result, RUNS_DIR / 'partial' if partial else RUNS_DIR)}\n")
         show(result)
     elif args.command in ("score", "report"):

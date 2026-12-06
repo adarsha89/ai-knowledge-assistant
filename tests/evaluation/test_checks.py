@@ -9,7 +9,15 @@ from app.agent.evidence import Citation, Evidence
 from evaluation.cases import Category, EvalCase
 from evaluation.checks import CHECKS, pass_rates, score
 from evaluation.report import judged_results, markdown, prompt_metrics, record_metrics, score_run
-from evaluation.runner import CaseRun, EvalRun, latest_run, load_run, save_run
+from evaluation.runner import (
+    CaseRun,
+    EvalRun,
+    describe,
+    latest_run,
+    load_run,
+    save_run,
+    with_reruns,
+)
 
 CASE = EvalCase(
     id="KA-900",
@@ -114,9 +122,39 @@ def run(*runs: CaseRun) -> EvalRun:
     )
 
 
-def test_an_agent_error_fails_every_check() -> None:
-    [s] = score_run([CASE], run(CaseRun(case_id="KA-900", error="ConnectError: down", latency_s=1)))
-    assert all(p == ["ConnectError: down"] for p in s.problems.values())
+def test_an_agent_error_fails_the_case_but_no_check() -> None:
+    crashed = run(
+        CaseRun(case_id="KA-900", error="ConnectError: down", latency_s=1),
+        CaseRun(
+            case_id="KA-901",
+            result=ChatResult(answer="Not found in the knowledge base.", not_found=True),
+            latency_s=1,
+        ),
+    )
+    scores = score_run([CASE, NOT_FOUND], crashed)
+    assert scores[0].problems == {"agent_error": ["ConnectError: down"]} and not scores[0].passed
+    metrics = prompt_metrics([CASE, NOT_FOUND], crashed)
+    assert metrics["errors"] == 1 and metrics["blocking_failures"] == 0
+    assert metrics["permissions"] == 1.0 and metrics["case_pass_rate"] == 0.5
+
+
+def test_exception_groups_are_unwrapped() -> None:
+    error = ExceptionGroup("unhandled errors in a TaskGroup", [ValueError("closed resource")])
+    assert describe(error) == "ValueError: closed resource"
+
+
+def test_reruns_replace_only_the_errored_cases() -> None:
+    first = run(
+        CaseRun(case_id="KA-900", error="X: boom", latency_s=1),
+        CaseRun(case_id="KA-901", result=GOOD, latency_s=2),
+    )
+    again = run(CaseRun(case_id="KA-900", result=GOOD, latency_s=3))
+    merged = with_reruns(first, again)
+    assert [r.error for r in merged.runs] == [None, None] and merged.rerun == ["KA-900"]
+    assert merged.runs[1].latency_s == 2 and merged.started == first.started
+    assert "Re-run after an agent error (infrastructure, not answer quality): KA-900" in markdown(
+        [CASE, NOT_FOUND], merged, {}
+    )
 
 
 def test_prompt_metrics_and_round_trip(tmp_path: Path) -> None:
@@ -170,12 +208,18 @@ def test_judged_results_from_junit(tmp_path: Path) -> None:
         '<testcase name="test_rag[KA-016]"><failure message="AssertionError: Metrics: '
         "Contextual Recall (score: 0.0, threshold: 0.6, strict: False), Faithfulness "
         '(score: 0.75, threshold: 0.8, strict: False) failed."/></testcase>'
+        '<testcase name="test_ans[KA-016]"><failure message="Metrics: Correct vs reference [GEval] '
+        '(score: 0.5, threshold: 0.6, strict: False, reason: x) failed."/></testcase>'
+        '<testcase name="test_rag[KA-022]"><failure message="TimeoutError: call timed out after '
+        '600s (per attempt)."/></testcase>'
         "</testsuite></testsuites>"
     )
     rows = judged_results(junit)
     assert rows == [
         ("test_rag[KA-001]", True, []),
         ("test_rag[KA-016]", False, ["Contextual Recall 0.00 < 0.6", "Faithfulness 0.75 < 0.8"]),
+        ("test_ans[KA-016]", False, ["Correct vs reference [GEval] 0.50 < 0.6"]),
+        ("test_rag[KA-022]", False, ["TimeoutError: call timed out after 600s (per attempt)."]),
     ]
     assert judged_results(tmp_path / "missing.xml") == []
     text = markdown([CASE], run(CaseRun(case_id="KA-900", result=GOOD, latency_s=1)), {}, (), rows)

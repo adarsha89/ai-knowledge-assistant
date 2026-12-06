@@ -2,7 +2,9 @@ import os
 
 # Read by deepeval at import time, so set them first.
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "1")  # no usage telemetry
-os.environ.setdefault("DEEPEVAL_PER_TASK_TIMEOUT_SECONDS_OVERRIDE", "600")  # slow local judge
+os.environ.setdefault("DEEPEVAL_PER_TASK_TIMEOUT_SECONDS_OVERRIDE", "1800")  # slow local judge
+# One judge call on a long context (KA-022, KA-031) took over the 600 s per-attempt limit.
+os.environ.setdefault("DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE", "1200")
 
 from pathlib import Path  # noqa: E402
 
